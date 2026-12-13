@@ -77,7 +77,7 @@ class Ring(
     }
 
     override fun readAdditionalSaveData(input: ValueInput) {
-        val type = input.getInt("RingType").map { Mth.clamp(it, 0, 2) }
+        val type = input.getInt("RingType").map { it.coerceIn(0, 2) }
         if (type.isPresent) {
             this.setRingType(RingType.entries[type.get()])
         }
@@ -109,7 +109,10 @@ class Ring(
     override fun collide(player: ServerPlayer, glide: GlideMinigame) {
         if (player.glide.collideWithRing(this)) {
             player.glide.score += this.getRingType().points
-            player.sendSound(this.getRingType().getSound(player.glide.combo), static = true)
+            val sound = this.getRingType().getSound(player.glide.combo)
+            if (sound != null) {
+                player.sendSound(sound, static = true)
+            }
 
             val builder = VirtualFireworkBuilder(player.level())
             builder.duration(0.Ticks)

@@ -27,6 +27,7 @@ import net.casual.arcade.utils.MathUtils.projectionScalar
 import net.casual.arcade.utils.component.shadowless
 import net.casual.arcade.utils.component.wrap
 import net.casual.arcade.utils.entity.addVelocityAndMark
+import net.casual.arcade.utils.entity.addVelocitySmooth
 import net.casual.arcade.utils.math.location.Location
 import net.casual.arcade.utils.player.sendSound
 import net.casual.arcade.utils.player.server
@@ -277,7 +278,7 @@ class PlayerGlideExtension(
             return
         }
 
-        val anchor = ManualAttachmentAnchor(Location.DEFAULT, this.player.level())
+        val anchor = ManualAttachmentAnchor(Location.DEFAULT, 0.0F, this.player.level())
         val attachment = SimpleVirtualEntityAttachment(anchor)
         attachment.interactable = false
 
@@ -407,7 +408,7 @@ class PlayerGlideExtension(
     }
 
     fun addProgressComponents(minigame: GlideMinigame, progressBar: MutableComponent, marker: Int) {
-        val playerOffset = Mth.clamp((this.progress * 300).roundToInt(), 0, 300) - 1
+        val playerOffset = (this.progress * 300).roundToInt().coerceIn(0, 300) - 1
         progressBar.append(SpacingFontResources.spaced(playerOffset - 309))
         progressBar.append(GlideFont.Progressbar.getPlayerMarker(marker % 16).wrap().shadowless())
         progressBar.append(SpacingFontResources.spaced(-7))
@@ -418,7 +419,7 @@ class PlayerGlideExtension(
             val distance = minigame.checkpoints().getPercentageDistance(this.lastRespawnCheckpointIndex)
 
             val index = 5 - 5 * abs(2.0F * this.lastRespawnCheckpointTicks - CHECKPOINT_TICKS) / CHECKPOINT_TICKS
-            val checkpointOffset = Mth.clamp(Math.round(distance * 300).toInt(), 0, 300)
+            val checkpointOffset = (distance * 300).roundToInt().coerceIn(0, 300)
 
             progressBar.append(SpacingFontResources.spaced(checkpointOffset - (playerOffset + 4)))
             progressBar.append(GlideFont.Progressbar.getCheckpoint(index.roundToInt()).wrap().shadowless())
@@ -459,7 +460,7 @@ class PlayerGlideExtension(
             -(distanceToCurrent - distanceToPrevious) * (1 - position.projectionScalar(previous, current.position))
         }
         val currentDistance = distanceToCurrent + delta
-        this.progress = Mth.clamp(currentDistance / checkpoints.totalLength, 0.0, 1.0)
+        this.progress = Math.clamp(currentDistance / checkpoints.totalLength, 0.0, 1.0)
     }
 
     private fun checkColliders(minigame: GlideMinigame, swept: Collection<AABB>) {
@@ -607,14 +608,14 @@ class PlayerGlideExtension(
                 if (boostDirection != null && boundingBox != null && boundingBox.intersects(this.player.boundingBox)) {
                     val xBoost = abs(deltaMovement.x) * 0.1 * boostDirection.x
                     val zBoost = abs(deltaMovement.z) * 0.1 * boostDirection.z
-                    this.player.addVelocityAndMark(xBoost, 0.0, zBoost)
+                    this.player.addVelocitySmooth(xBoost, 0.0, zBoost)
 
                     val newDeltaMovement = this.player.deltaMovement
                     if (newDeltaMovement.x * boostDirection.x < 0.0 || newDeltaMovement.z * boostDirection.z < 0.0) {
                         this.isSpeedBoosting = false
                     }
                 } else {
-                    this.player.addVelocityAndMark(deltaMovement.x * 0.1, 0.0, deltaMovement.z * 0.1)
+                    this.player.addVelocitySmooth(deltaMovement.x * 0.1, 0.0, deltaMovement.z * 0.1)
                 }
             } else {
                 this.isSpeedBoosting = false

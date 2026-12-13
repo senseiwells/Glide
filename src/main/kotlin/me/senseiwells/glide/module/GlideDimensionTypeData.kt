@@ -6,6 +6,7 @@ import net.casual.arcade.minigame.data.MinigameDataProvider
 import net.casual.arcade.minigame.data.MinigameDataType
 import net.casual.arcade.utils.file.ReadableArchive
 import net.casual.arcade.utils.file.ReadableArchive.Companion.parseJson
+import net.minecraft.core.HolderGetter
 import net.minecraft.resources.RegistryOps
 import net.minecraft.server.MinecraftServer
 import net.minecraft.world.level.dimension.DimensionType
@@ -24,7 +25,7 @@ object GlideDimensionTypeData: MinigameData, MinigameDataProvider<GlideDimension
         return type
     }
 
-    fun getDimensionTypeIfPresent(archive: ReadableArchive, lookup: RegistryOps.RegistryInfoLookup): DimensionType? {
+    fun getDimensionTypeIfPresent(archive: ReadableArchive, lookup: HolderGetter.Provider): DimensionType? {
         if (archive.resolve(DIMENSION_TYPE_FILE).exists()) {
             return archive.parseJson(DIMENSION_TYPE_FILE, DimensionType.DIRECT_CODEC, lookup).getOrThrow()
         }

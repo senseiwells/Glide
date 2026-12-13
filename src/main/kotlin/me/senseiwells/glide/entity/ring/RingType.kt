@@ -66,8 +66,8 @@ enum class RingType(
             return Score.getGreyFade(delta)
         }
 
-        override fun getSound(combo: Int): SoundEvent {
-            return SoundEvents.EMPTY
+        override fun getSound(combo: Int): SoundEvent? {
+            return null
         }
     };
 
@@ -75,7 +75,7 @@ enum class RingType(
 
     abstract fun getFade(delta: Int): Component
 
-    abstract fun getSound(combo: Int): SoundEvent
+    abstract fun getSound(combo: Int): SoundEvent?
 
     fun getSize(): Int {
         return 12 - this.points

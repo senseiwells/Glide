@@ -76,7 +76,7 @@ class IndexedCheckpoints(
             }
 
             val distance = this.getPercentageDistance(checkpoint.index)
-            val offset = Mth.clamp((distance * 300).roundToInt(), 0, 300)
+            val offset = (distance * 300).roundToInt().coerceIn(0, 300)
 
             progressBar.append(SpacingFontResources.spaced(offset - lastOffset))
             progressBar.append(GlideFont.Progressbar.getCheckpoint(0))

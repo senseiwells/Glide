@@ -12,13 +12,15 @@ import me.senseiwells.glide.minigame.lobby.gui.GlideVoteGui
 import me.senseiwells.glide.minigame.lobby.gui.GlideVoteOptionsGui
 import me.senseiwells.glide.minigame.lobby.vote.GlideVote
 import me.senseiwells.glide.module.GlideModules
-import net.casual.arcade.commands.*
+import net.casual.arcade.commands.CommandTree
+import net.casual.arcade.commands.utils.*
 import net.casual.arcade.commands.arguments.EnumArgument
 import net.casual.arcade.minigame.utils.MinigameUtils.requiresAdminOrPermission
 import net.minecraft.commands.CommandBuildContext
 import net.minecraft.commands.CommandSourceStack
 import net.minecraft.commands.arguments.EntityArgument
 import net.minecraft.commands.arguments.IdentifierArgument
+import net.minecraft.commands.arguments.IntegerArgument
 import net.minecraft.resources.Identifier
 import net.minecraft.server.level.ServerPlayer
 import java.util.*
@@ -46,7 +48,7 @@ class GlideLobbyCommand(private val lobby: GlideLobbyMinigame): CommandTree<Comm
                             }
                             literal("multi") {
                                 executes { ctx -> createMultiGlideMinigame(ctx, listOf(ctx.source.playerOrException), 3) }
-                                argument("rounds", IntegerArgumentType.integer(1, 10)) {
+                                argument("rounds", IntegerArgument.integer(1, 10)) {
                                     executes { ctx -> createMultiGlideMinigame(ctx, listOf(ctx.source.playerOrException)) }
                                     argument("players", EntityArgument.players()) {
                                         executes(::createMultiGlideMinigame)

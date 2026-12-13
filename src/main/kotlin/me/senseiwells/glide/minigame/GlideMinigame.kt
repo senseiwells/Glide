@@ -629,7 +629,7 @@ class GlideMinigame(
         var lastOffset = 309
         for (player in this.players.playing) {
             val index = this.playerIndices.getInt(player.uuid) % 16
-            val offset = Mth.clamp((player.glide.progress * 300).roundToInt(), 0, 300)
+            val offset = (player.glide.progress * 300).roundToInt().coerceIn(0, 300)
 
             progressBar.append(SpacingFontResources.spaced(offset - lastOffset))
             progressBar.append(GlideFont.Progressbar.getPlayerMarker(index).wrap().shadowless())
